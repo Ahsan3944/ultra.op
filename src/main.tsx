@@ -15,7 +15,7 @@ if (path === '/blog' || path.startsWith('/blog/')) {
   createRoot(rootElement).render(
     <StrictMode>
       <RuntimeErrorBoundary>
-        {['/', '/about', '/channels', '/live', '/work', '/community', '/contact', '/support', '/site-map', '/videos', '/pay', '/work-with-me'].includes(path) ? <CinemaSite route={path} /> : <UltraOPStudio />}
+        {['/', '/about', '/channels', '/live', '/work', '/community', '/contact', '/support', '/site-map', '/videos', '/pay', '/work-with-me', '/faq'].includes(path) ? <CinemaSite route={path} /> : <UltraOPStudio />}
       </RuntimeErrorBoundary>
     </StrictMode>
   );

@@ -257,6 +257,10 @@ const extrasSource=readFileSync('src/CinemaExtras.tsx','utf8');
 for(const route of ['videos','pay','work-with-me']) assert.ok(existsSync(path.join(dist,route,'index.html')), 'Missing route '+route);
 assert.ok(extrasSource.includes('QRCode.toDataURL') && extrasSource.includes('pa:SITE.upi'), 'UPI QR must use registered recipient and local generation');
 assert.ok(extrasSource.includes('function AllVideos()') && extrasSource.includes('/channel-videos.json'), 'All channels need a public feed');
-assert.ok(cinemaSource.includes('gaming-world.svg') && existsSync('public/brand/gaming-world.svg'), 'Unified hero artwork must be a local asset');
+assert.ok(cinemaSource.includes('gaming-crossover.webp') && existsSync('public/brand/gaming-crossover.webp'), 'Unified hero artwork must be a local asset');
 assert.ok(!cinemaSource.includes("['XML sitemap'") && !cinemaSource.includes("['Crawler information'"), 'Technical index links should not clutter visitor navigation');
 assert.ok(studio.includes('<CinemaFooter />') && studio.includes('<CinemaHeader route={route} />'), 'Legacy and journal pages must use shared navigation and footer');
+
+const faqData=JSON.parse(readFileSync('src/data/faq.json','utf8'));assert.ok(faqData.length>=20,'Restore original FAQ questions');const faqHtml=readFileSync(path.join(dist,'faq/index.html'),'utf8');assert.ok(faqHtml.includes('FAQPage') && faqHtml.includes('Who is Sk Ahsan Ahmad?') && sitemap.includes('https://ultraop.in/faq/'),'FAQ route must expose crawlable questions and canonical sitemap entry');
+
+assert.ok(cinemaSource.includes("'/brand/amazon.svg'") && existsSync('public/brand/amazon.svg'),'Amazon logo must be bundled locally');

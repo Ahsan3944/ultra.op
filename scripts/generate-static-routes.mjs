@@ -4,6 +4,7 @@ import path from 'node:path';
 const dist = path.resolve('dist');
 const template = await readFile(path.join(dist, 'index.html'), 'utf8');
 const coreSource = await readFile(path.resolve('src/data/core.ts'), 'utf8');
+const faqRecords = JSON.parse(await readFile(path.resolve('src/data/faq.json'), 'utf8'));
 const journalSource = await readFile(path.resolve('src/data/journal.ts'), 'utf8');
 const knowledgeRecords = JSON.parse(await readFile(path.resolve('src/data/knowledge.json'), 'utf8'));
 
@@ -69,6 +70,7 @@ const journalRecords = readRecords(journalSource, /\{\s*slug:\s*'[^']+'[^}]*\}/g
 const pages = [
   { path: '/', title: 'UltraOP | Sk Ahsan Ahmad — Gaming Creator', description: 'Official UltraOP site by Sk Ahsan Ahmad. Explore Minecraft videos, live streams, creator updates, and links to YouTube, Twitch, Rooter and Kick.' },
   { path: '/about/', title: 'About UltraOP — Sk Ahsan Ahmad | Gaming Creator Journey', description: 'Discover the UltraOP creator journey from PUBG and Free Fire to Rooter streaming, YouTube, Minecraft, community building and technology projects.' },
+  { path: '/faq/', title: 'Frequently Asked Questions — UltraOP | Sk Ahsan Ahmad', description: 'Answers about Sk Ahsan Ahmad and UltraOP: gaming, creator journey, YouTube, social profiles, community, technology and brand partnerships.' },
   { path: '/channels/', title: 'Official Channels — UltraOP | YouTube & Streaming Platforms', description: 'Find the official UltraOP YouTube channels, their focus, public links and current channel statistics when a public data source is available.' },
   { path: '/live/', title: 'Watch UltraOP Live — YouTube, Twitch, Kick & Rooter', description: 'Open UltraOP’s official streaming destinations on YouTube, Twitch, Kick and Rooter. Stream availability is determined by each platform.' },
   { path: '/community/', title: 'UltraOP Community — Official Social Media & Streaming Links', description: 'Find UltraOP’s official Instagram profiles, YouTube channels, Twitch, Kick, Rooter, Discord and WhatsApp community channel.' },
@@ -209,6 +211,7 @@ const pageContent = {
   '/videos/': { eyebrow: 'Videos / official channels', heading: 'All videos.', paragraphs: ['Explore the official UltraOP channels and their latest public uploads.'], sections: [{heading:'Official channels',items:channelRecords.map(c=>({label:c.name,href:c.url+'/videos',detail:c.focus}))}] },
   '/work-with-me/': { eyebrow: 'Business / creator contact', heading: 'Work with me.', paragraphs: ['For sponsorships and collaborations, use the official business email or Discord.'], sections: [{heading:'Official contact',items:[{label:'Business email',href:'mailto:ultraopbiz@gmail.com'},{label:'Join Discord',href:'https://discord.gg/6sWsg324md'}]}] },
   '/pay/': { eyebrow: 'Support / UPI', heading: 'Support UltraOP.', paragraphs: ['Choose a voluntary contribution amount using the interactive payment page. Official UPI ID: ultraop001@ybl. Verify the recipient and amount in your UPI app.'], sections:[{heading:'Support',items:[{label:'Back to support',href:'/support/'}]}] },
+  '/faq/': { eyebrow: 'UltraOP / Frequently asked questions', heading: 'Frequently asked questions about UltraOP', paragraphs: ['Learn about the creator, gaming journey, official channels, social profiles and partnerships.'], sections: [] },
   '/site-map/': {
     eyebrow: 'Directory / all published pages',
     heading: 'The whole UltraOP website, in one place.',
@@ -254,6 +257,7 @@ const pageContent = {
   }
 };
 
+pageContent['/about/'].sections.push({heading:'Frequently asked questions',items:[{label:'UltraOP FAQ',href:'/faq/',detail:'Answers about the creator and official network.'}]});
 pageContent['/'].sections.push({ heading: 'Explore gaming knowledge', items: knowledgeRecords.filter((article) => ['gaming-guides-index', 'game-directory', 'esports-history-index', 'minecraft-version-library', 'valorant-update-hub'].includes(article.slug)).map((article) => ({ label: article.title, href: article.route, detail: article.description })) });
 pageContent['/journal/'].sections[0].items.unshift({ label: 'Featured creator story — UltraOP', href: '/journal/ultraop-creator-story/', detail: 'A longer feature on Sk Ahsan Ahmad’s journey from competitive gaming to Minecraft content and creator technology.' });
 pageContent['/site-map/'].sections.splice(1, 0,
@@ -329,6 +333,7 @@ function fallbackFor(page) {
 }
 
 function renderFallback(page) {
+  if (page.path === '/faq/') return '<main class="uos-prerender"><article><h1>Frequently asked questions about UltraOP</h1>' + faqRecords.map(([question,answer]) => '<section><h2>' + escapeHtml(question) + '</h2><p>' + escapeHtml(answer) + '</p></section>').join('') + '<p><a href="/about/">About UltraOP</a></p></article></main>';
   if (page.knowledgeArticle) return renderKnowledgeFallback(page.knowledgeArticle);
   const content = fallbackFor(page);
   const sections = (content.sections ?? []).map((section) =>
@@ -375,7 +380,7 @@ function createPageHtml(page) {
   const canonicalTag = '<link rel="canonical" href="' + escapeAttr(canonical) + '" />';
   html = canonicalPattern.test(html) ? html.replace(canonicalPattern, canonicalTag) : html.replace('</head>', '  ' + canonicalTag + '\n</head>');
   if (page.noindex) html = upsertMeta(html, 'name', 'robots', '<meta name="robots" content="noindex, follow" />');
-  const schema = {
+  const schema = page.path === '/faq/' ? { '@context':'https://schema.org', '@type':'FAQPage', mainEntity:faqRecords.map(([question,answer])=>({'@type':'Question',name:question,acceptedAnswer:{'@type':'Answer',text:answer}})) } : {
     '@context': 'https://schema.org',
     '@type': page.knowledgeArticle ? (page.knowledgeArticle.kind === 'hub' ? 'CollectionPage' : 'Article') : (page.path === '/' ? 'ProfilePage' : 'WebPage'),
     '@id': canonical + '#page',

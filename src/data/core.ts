@@ -40,7 +40,7 @@ export type BrandCampaign = {
 };
 
 export const BRAND_CAMPAIGNS: readonly BrandCampaign[] = [
-  { name: 'Amazon', type: 'Promotional Campaign', category: 'E-Commerce & Tech', year: '2023–2024', logo: 'https://cdn.simpleicons.org/amazon/FF9900' },
+  { name: 'Amazon', type: 'Promotional Campaign', category: 'E-Commerce & Tech', year: '2023–2024', logo: '/brand/amazon.svg' },
   { name: 'THE FINALS', type: 'Game Launch & Esports Campaign', category: 'Competitive FPS', year: '2024', logo: 'https://cdn.simpleicons.org/thefinals/111111' },
   { name: 'Wild Stone', type: 'Creator Lifestyle Campaign', category: 'Men’s Grooming & Lifestyle', year: '2023', logo: 'https://www.wildstone.in/cdn/shop/files/Wild_Stone_Logo_973ee566-ce01-45db-8b37-628380b8d85b_1417x.png?v=1672557783' },
   { name: 'Hero', type: 'Mobility & Creator Campaign', category: 'Automotive', year: '2024', logo: 'https://cdn.simpleicons.org/heromotocorp/D71920' },
