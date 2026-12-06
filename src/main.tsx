@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import RuntimeErrorBoundary from './RuntimeErrorBoundary';
 import UltraOPStudio from './UltraOPStudio';
+import CinemaSite from './CinemaSite';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('UltraOP root element was not found.');
@@ -14,7 +15,7 @@ if (path === '/blog' || path.startsWith('/blog/')) {
   createRoot(rootElement).render(
     <StrictMode>
       <RuntimeErrorBoundary>
-        <UltraOPStudio />
+        {['/', '/about', '/channels', '/live', '/work', '/community', '/contact', '/support'].includes(path) ? <CinemaSite route={path} /> : <UltraOPStudio />}
       </RuntimeErrorBoundary>
     </StrictMode>
   );
