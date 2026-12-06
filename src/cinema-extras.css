@@ -9,4 +9,56 @@
 
 .cx-faq{max-width:1000px;margin-inline:auto}.cx-faq-kicker,.cx-more-campaigns>span{font-weight:750;letter-spacing:.12em;font-size:11px;color:var(--gold)}.cx-faq h2{font-size:clamp(23px,3vw,36px);margin:9px 0}.cx-faq>p:not(.cx-faq-kicker),.cx-more-campaigns p{color:var(--muted);line-height:1.7}.cx-faq-search{display:flex;align-items:center;gap:10px;border:1px solid var(--edge);background:#0b111a;border-radius:9px;padding:12px 14px;margin-top:22px;color:var(--gold)}.cx-faq-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:#f2f4f8}.cx-faq-count{font-size:12px;margin:10px 0!important}.cx-faq-list{display:grid;gap:9px}.cx-faq-list details{border:1px solid var(--edge);border-radius:10px;background:#0b111a88;padding:15px}.cx-faq-list summary{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;cursor:pointer;list-style:none}.cx-faq-list summary::-webkit-details-marker{display:none}.cx-faq-list summary svg{flex-shrink:0;color:var(--gold);transition:transform .2s}.cx-faq-list details[open] summary svg{transform:rotate(180deg)}.cx-faq-list details p{padding-top:12px;color:var(--muted);line-height:1.75}.cx-more-campaigns{margin-top:22px;padding:22px;border:1px solid var(--edge);border-radius:12px;background:linear-gradient(145deg,#2b3545,#121a27)}.cx-more-campaigns h2{margin:7px 0}.cx-more-campaigns .cx-mini{margin-top:14px}
 
-.cx-crossover{background:#172238;isolation:isolate}.cx-crossover:before{content:"";position:absolute;inset:-15px;background:url('/brand/gaming-crossover.webp') center/cover;filter:blur(18px) brightness(.48);z-index:-1}.cx-crossover>img{object-fit:contain;object-position:center;z-index:0}.cx-crossover:after{background:linear-gradient(90deg,#111a2944,transparent 15%,transparent 92%,#0a101933);pointer-events:none}@media(max-width:850px){.cx-crossover{height:auto;aspect-ratio:16/9}.cx-crossover>img{object-fit:cover}}
+
+/* Homepage hero: one continuous canvas, not three separately colored panels. */
+.cx-hero{
+  position:relative;isolation:isolate;gap:0;
+  background:radial-gradient(ellipse at 7% 58%,#51423280 0%,transparent 40%),
+             radial-gradient(ellipse at 96% 28%,#30456475 0%,transparent 54%),#101926;
+}
+.cx-hero>.cx-portrait,.cx-hero>.cx-crossover{background:transparent;border:0;min-width:0;overflow:hidden}
+.cx-hero>.cx-portrait>img,.cx-hero>.cx-crossover>img{
+  position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;
+}
+.cx-hero>.cx-portrait>img{
+  object-position:center 30%;
+  -webkit-mask-image:linear-gradient(to right,#000 0%,#000 59%,rgba(0,0,0,.92) 70%,rgba(0,0,0,.48) 84%,transparent 100%);
+  mask-image:linear-gradient(to right,#000 0%,#000 59%,rgba(0,0,0,.92) 70%,rgba(0,0,0,.48) 84%,transparent 100%);
+}
+.cx-hero>.cx-portrait:after{
+  background:linear-gradient(to top,#101926d9,transparent 43%);
+  -webkit-mask-image:linear-gradient(to right,#000 59%,transparent 100%);
+  mask-image:linear-gradient(to right,#000 59%,transparent 100%);
+  pointer-events:none
+}
+.cx-hero>.cx-hero-copy{background:transparent;position:relative;z-index:2}
+.cx-hero>.cx-crossover{isolation:auto;height:auto;aspect-ratio:auto}
+.cx-hero>.cx-crossover:before,.cx-hero>.cx-crossover:after{content:none}
+.cx-hero>.cx-crossover>img{
+  object-position:50% 50%;
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.32) 5%,rgba(0,0,0,.83) 13%,#000 22%);
+  mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.32) 5%,rgba(0,0,0,.83) 13%,#000 22%);
+}
+@media(min-width:851px){
+  /* At the 1420px shell maximum the artwork is ~525×394px, matching 4:3. */
+  .cx-hero{grid-template-columns:minmax(0,28fr) minmax(0,35fr) minmax(0,37fr);min-height:clamp(318px,calc(27.75vw - 11.1px),394px)}
+  .cx-hero>.cx-hero-copy{padding:23px 8px}
+}
+@media(min-width:851px) and (max-width:1100px){
+  .cx-hero{grid-template-columns:minmax(0,26fr) minmax(0,36fr) minmax(0,38fr);min-height:clamp(310px,calc(28.5vw - 11.4px),350px)}
+}
+@media(max-width:850px){
+  .cx-hero>.cx-crossover{grid-column:1/-1;aspect-ratio:4/3;height:auto}
+  .cx-hero>.cx-crossover>img{
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.75) 6%,#000 13%);
+    mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.75) 6%,#000 13%);
+  }
+}
+@media(max-width:520px){
+  .cx-hero>.cx-portrait>img{
+    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 62%,transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 0%,#000 62%,transparent 100%);
+  }
+  .cx-hero>.cx-portrait:after{content:none}
+  .cx-hero>.cx-crossover{flex-shrink:0;width:100%;aspect-ratio:4/3}
+}

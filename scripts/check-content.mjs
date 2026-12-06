@@ -257,10 +257,12 @@ const extrasSource=readFileSync('src/CinemaExtras.tsx','utf8');
 for(const route of ['videos','pay','work-with-me']) assert.ok(existsSync(path.join(dist,route,'index.html')), 'Missing route '+route);
 assert.ok(extrasSource.includes('QRCode.toDataURL') && extrasSource.includes('pa:SITE.upi'), 'UPI QR must use registered recipient and local generation');
 assert.ok(extrasSource.includes('function AllVideos()') && extrasSource.includes('/channel-videos.json'), 'All channels need a public feed');
-assert.ok(cinemaSource.includes('gaming-crossover.webp') && existsSync('public/brand/gaming-crossover.webp'), 'Unified hero artwork must be a local asset');
+assert.ok(cinemaSource.includes('gaming-crossover-approved.webp') && existsSync('public/brand/gaming-crossover-approved.webp'), 'Unified hero artwork must be a local asset');
 assert.ok(!cinemaSource.includes("['XML sitemap'") && !cinemaSource.includes("['Crawler information'"), 'Technical index links should not clutter visitor navigation');
 assert.ok(studio.includes('<CinemaFooter />') && studio.includes('<CinemaHeader route={route} />'), 'Legacy and journal pages must use shared navigation and footer');
 
 const faqData=JSON.parse(readFileSync('src/data/faq.json','utf8'));assert.ok(faqData.length>=20,'Restore original FAQ questions');const faqHtml=readFileSync(path.join(dist,'faq/index.html'),'utf8');assert.ok(faqHtml.includes('FAQPage') && faqHtml.includes('Who is Sk Ahsan Ahmad?') && sitemap.includes('https://ultraop.in/faq/'),'FAQ route must expose crawlable questions and canonical sitemap entry');
 
 assert.ok(cinemaSource.includes("'/brand/amazon.svg'") && existsSync('public/brand/amazon.svg'),'Amazon logo must be bundled locally');
+
+const heroApproved=readFileSync('public/brand/gaming-crossover-approved.webp');assert.equal(heroApproved.toString('ascii',0,4),'RIFF','Approved hero must be a real WebP');assert.equal(heroApproved.toString('ascii',8,12),'WEBP','Approved hero must be a real WebP');assert.ok(heroApproved.length>200000 && heroApproved.length<500000,'Keep the approved artwork high resolution and web optimized');const heroCss=readFileSync('src/cinema-extras.css','utf8');assert.ok(heroCss.includes('mask-image:linear-gradient(to right') && heroCss.includes('aspect-ratio:4/3'),'Hero needs continuous desktop fades and mobile artwork ratio');
