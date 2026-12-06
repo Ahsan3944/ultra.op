@@ -252,3 +252,11 @@ assert.ok(cinemaCss.includes('.cx>main.cx-shell{flex:1') && cinemaSource.include
 assert.ok(cinemaSource.includes('brandLogos') && cinemaSource.includes('AssetImage'), 'Partner logo images require graceful failure');
 assert.ok(!cinemaSource.includes("['VALORANT',thumb("), 'Hero must not reuse old video thumbnails');
 for(const policy of [privacy,terms,cookiePolicy]) assert.ok(policy.includes('policy-footer') && policy.includes('#e4b875'), 'Legal design must match active site');
+
+const extrasSource=readFileSync('src/CinemaExtras.tsx','utf8');
+for(const route of ['videos','pay','work-with-me']) assert.ok(existsSync(path.join(dist,route,'index.html')), 'Missing route '+route);
+assert.ok(extrasSource.includes('QRCode.toDataURL') && extrasSource.includes('pa:SITE.upi'), 'UPI QR must use registered recipient and local generation');
+assert.ok(extrasSource.includes('function AllVideos()') && extrasSource.includes('/channel-videos.json'), 'All channels need a public feed');
+assert.ok(cinemaSource.includes('gaming-world.svg') && existsSync('public/brand/gaming-world.svg'), 'Unified hero artwork must be a local asset');
+assert.ok(!cinemaSource.includes("['XML sitemap'") && !cinemaSource.includes("['Crawler information'"), 'Technical index links should not clutter visitor navigation');
+assert.ok(studio.includes('<CinemaFooter />') && studio.includes('<CinemaHeader route={route} />'), 'Legacy and journal pages must use shared navigation and footer');

@@ -11,6 +11,7 @@ import { JOURNAL_ENTRIES, type JournalEntry } from './data/journal';
 import KNOWLEDGE_ARTICLES from './data/knowledge.json';
 import { getKnowledgeArticle, KnowledgeArticlePage, KnowledgeDirectoryPage, KnowledgeTeasers } from './KnowledgePages';
 import './ultraop-studio.css';
+import { Header as CinemaHeader, Footer as CinemaFooter } from './CinemaSite';
 
 type ChannelStats = {
   subscribers: number | null;
@@ -856,11 +857,11 @@ export default function UltraOPStudio() {
   })();
 
   return (
-    <div className="ultraop-studio" ref={rootRef} id="top">
+    <div className="ultraop-studio cx cx-legacy" ref={rootRef} id="top">
       <a className="uos-skip-link" href="#uos-main">Skip to content</a>
-      <SiteHeader route={route} />
+      <CinemaHeader route={route} />
       <main id="uos-main">{content}</main>
-      <SiteFooter />
+      <div className="cx-shell cx-footer-shell"><CinemaFooter /></div>
     </div>
   );
 }

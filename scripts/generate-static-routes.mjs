@@ -74,6 +74,9 @@ const pages = [
   { path: '/community/', title: 'UltraOP Community — Official Social Media & Streaming Links', description: 'Find UltraOP’s official Instagram profiles, YouTube channels, Twitch, Kick, Rooter, Discord and WhatsApp community channel.' },
   { path: '/work/', title: 'Brand Collaborations — UltraOP | Creator Partnerships', description: 'Explore selected brand and campaign records from UltraOP’s gaming creator journey and contact UltraOP for business collaborations.' },
   { path: '/contact/', title: 'Contact UltraOP — Business, Sponsorships & Collaborations', description: 'Contact UltraOP / Sk Ahsan Ahmad for sponsorships, creator campaigns, brand partnerships and professional enquiries.' },
+  { path: '/videos/', title: 'All Videos — UltraOP | Official YouTube Channels', description: 'Watch the latest available uploads from the official UltraOP YouTube channels.' },
+  { path: '/work-with-me/', title: 'Work With Me — UltraOP | Business & Discord', description: 'Contact UltraOP for sponsorships, creator collaborations and business enquiries through email and Discord.' },
+  { path: '/pay/', title: 'Support Payment — UltraOP | Official UPI', description: 'Create a voluntary UPI payment request and QR code for the official UltraOP creator support account.', noindex: true },
   { path: '/journal/', title: 'UltraOP Journal — Gaming, Streaming & Creator Journey', description: 'Read the UltraOP creator timeline: competitive gaming, PUBG, Rooter, Free Fire, YouTube, Minecraft, community roles and technology projects.' },
   { path: '/site-map/', title: 'Website Map — All Official UltraOP Pages & Resources', description: 'Browse every published UltraOP website page, creator journal entry, official channel links, policies, XML sitemap and AI-readable site information.' },
   { path: '/assets/', title: 'UltraOP Creator Toolkit — Published Assets & Resources', description: 'Check the public resources and creator toolkit status for UltraOP. Only assets that are actually published will be listed.', noindex: true },
@@ -203,10 +206,13 @@ const pageContent = {
     ],
     sections: [{ heading: 'Official business contact', items: [{ label: 'ultraopbiz@gmail.com', href: 'mailto:ultraopbiz@gmail.com', detail: 'Include the organisation, campaign goal and timing in your enquiry.' }] }]
   },
+  '/videos/': { eyebrow: 'Videos / official channels', heading: 'All videos.', paragraphs: ['Explore the official UltraOP channels and their latest public uploads.'], sections: [{heading:'Official channels',items:channelRecords.map(c=>({label:c.name,href:c.url+'/videos',detail:c.focus}))}] },
+  '/work-with-me/': { eyebrow: 'Business / creator contact', heading: 'Work with me.', paragraphs: ['For sponsorships and collaborations, use the official business email or Discord.'], sections: [{heading:'Official contact',items:[{label:'Business email',href:'mailto:ultraopbiz@gmail.com'},{label:'Join Discord',href:'https://discord.gg/6sWsg324md'}]}] },
+  '/pay/': { eyebrow: 'Support / UPI', heading: 'Support UltraOP.', paragraphs: ['Choose a voluntary contribution amount using the interactive payment page. Official UPI ID: ultraop001@ybl. Verify the recipient and amount in your UPI app.'], sections:[{heading:'Support',items:[{label:'Back to support',href:'/support/'}]}] },
   '/site-map/': {
     eyebrow: 'Directory / all published pages',
     heading: 'The whole UltraOP website, in one place.',
-    paragraphs: ['Use this human-readable directory to explore every published page, journal entry, official channel and crawler resource. Search engines should use sitemap.xml; AI tools can use llms.txt for a concise overview.'],
+    paragraphs: ['Explore the official creator pages, journal entries, community links and policies.'],
     sections: [
       { heading: 'Main pages', items: pages.filter((item) => !item.path.endsWith('.html') && !item.path.startsWith('/journal/') && !item.noindex && !item.knowledgeArticle && item.path !== '/site-map/').map((item) => ({ label: item.title, href: item.path, detail: item.description })) },
       { heading: 'Creator journal', items: journalRecords.map((item) => ({ label: item.title, href: '/journal/' + item.slug + '/', detail: item.summary })) },
