@@ -16,7 +16,8 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 const xml=await readFile(path.join(dist,'sitemap.xml'),'utf8');
 const routes=[...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname).concat(['/pay/','/support/','/assets/','/fan-art/','/404.html']))];
-const staticPages=new Set(['/privacy.html','/terms.html','/cookie-policy.html','/404.html']);
+const staticPages=new Set(['/404.html']);
+const legalPages=['/privacy.html','/terms.html','/cookie-policy.html'];
 const snapshots=new Set(['/','/privacy.html','/terms.html','/cookie-policy.html','/work-with-me/']);
 const browser=await chromium.launch({headless:true});
 await mkdir('browser-checks',{recursive:true});
@@ -37,6 +38,11 @@ try{
    const response=await page.goto(origin+route,{waitUntil:'domcontentloaded'});
    assert.equal(response?.status(),200,'Page HTTP '+route);
    if(!staticPages.has(route))await page.locator('.cx footer[data-footer-version="3"]').waitFor({state:'visible',timeout:15000});
+   const header=page.locator(staticPages.has(route)?'header[data-header-version="4"]':'.cx-island[data-header-version="4"]');
+   await header.waitFor({state:'visible'});
+   const navPaths=await header.locator('nav a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+   for(const link of ['/','/videos/','/live/','/about/','/work/','/community/'])assert.ok(navPaths.includes(link),'Missing header link '+link+' on '+route);
+   if(legalPages.includes(route))await page.locator('.cx-legal[data-legal-layout="4"] .cx-legal-document').waitFor({state:'visible'});
    const footer=page.locator('footer[data-footer-version="3"]');
    await footer.waitFor({state:'visible'});
    assert.equal(await page.locator('footer').count(),1,'Exactly one footer '+route);
@@ -53,8 +59,21 @@ try{
    assert.equal(actual.signature,footerSignature,'Identical rendered footer '+route);
    if(actual.overflow>2)result.warnings.push({route,viewport:viewport.width,overflow:actual.overflow});
    assert.deepEqual(errors,[],'Uncaught browser errors '+route);assert.deepEqual(failed,[],'Missing local assets '+route);
+   if(snapshots.has(route))await header.screenshot({path:'browser-checks/header-'+(route==='/'?'home':route.replace(/[^a-z0-9]+/gi,'-'))+'-'+viewport.width+'.png',animations:'disabled'});
    if(snapshots.has(route))await footer.screenshot({path:'browser-checks/'+(route==='/'?'home':route.replace(/[^a-z0-9]+/gi,'-'))+'-'+viewport.width+'.png',animations:'disabled'});
    result.views++;
+  }
+  // Reproduce the actual visitor journey from Site map, not merely direct URL loads.
+  for(const route of legalPages){
+   await page.goto(origin+'/site-map/',{waitUntil:'domcontentloaded'});
+   await page.locator('.cx-map-grid a[href="'+route+'"]').click();
+   await page.locator('.cx-legal[data-legal-layout="4"]').waitFor({state:'visible'});
+   assert.equal(new URL(page.url()).pathname,route);
+   const header=page.locator('.cx-island[data-header-version="4"]');
+   if(mobile){await header.getByRole('button',{name:'Toggle navigation'}).click();await header.locator('nav.open').waitFor({state:'visible'});await page.keyboard.press('Escape');assert.equal(await header.getByRole('button',{name:'Toggle navigation'}).getAttribute('aria-expanded'),'false');}
+   else await header.locator('nav a[href="/about/"]').waitFor({state:'visible'});
+   await page.locator('footer[data-footer-version="3"] a[href="/site-map/"]').click();
+   await page.locator('.cx-map-grid').waitFor({state:'visible'});
   }
   await page.goto(origin+'/faq/',{waitUntil:'domcontentloaded'});
   await page.getByRole('searchbox').fill('Who is Sk Ahsan Ahmad');
@@ -78,7 +97,7 @@ try{
    assert.ok((await page.getByRole('link',{name:'Pay with PhonePe'}).getAttribute('href')).includes('package=com.phonepe.app'));
    assert.ok((await page.getByRole('link',{name:'Pay with Google Pay'}).getAttribute('href')).includes('package=com.google.android.apps.nbu.paisa.user'));
   }
-  result.checks.push({viewport:viewport.width,faq:true,qr:true,discord:true});
+  result.checks.push({viewport:viewport.width,faq:true,qr:true,discord:true,sharedHeader:true,legalNavigation:true});
   await context.close();
  }
  console.log(JSON.stringify(result,null,2));

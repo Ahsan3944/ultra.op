@@ -1,6 +1,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { footerHtml } from '../src/data/footer.mjs';
+import { staticHeader } from '../src/data/static-header.mjs';
+const legalPolicies=JSON.parse(await readFile(path.resolve('src/data/policies.json'),'utf8'));
 
 const dist = path.resolve('dist');
 const template = await readFile(path.join(dist, 'index.html'), 'utf8');
@@ -334,6 +336,7 @@ function fallbackFor(page) {
 }
 
 function renderFallback(page) {
+  if(legalPolicies[page.path]) return '<main class="uos-prerender" data-legal-layout="4"><article class="cx-legal-document">'+legalPolicies[page.path].html+'</article></main>';
   if (page.path === '/faq/') return '<main class="uos-prerender"><article><h1>Frequently asked questions about UltraOP</h1>' + faqRecords.map(([question,answer]) => '<section><h2>' + escapeHtml(question) + '</h2><p>' + escapeHtml(answer) + '</p></section>').join('') + '<p><a href="/about/">About UltraOP</a></p></article></main>';
   if (page.knowledgeArticle) return renderKnowledgeFallback(page.knowledgeArticle);
   const content = fallbackFor(page);
@@ -409,19 +412,20 @@ function createPageHtml(page) {
   html = html.replace('</head>', fallbackCss + '\n  <script type="application/ld+json">' + JSON.stringify(schema) + '</script>\n</head>');
   html = html.replace('</head>', '<style>.uos-prerender{min-height:calc(100svh - 320px)}</style></head>');
   html = html.replace('<body>', '<body id="top">');
-  html = html.replace('<div id="root"></div>', '<div id="root">' + renderFallback(page) + footerHtml() + '</div>');
+  html = html.replace('</head>', '<link rel="stylesheet" href="/brand/static-header-v4.css"></head>');
+  html = html.replace('<div id="root"></div>', '<div id="root">' + staticHeader + renderFallback(page) + footerHtml() + '</div>');
   return html;
 }
 
 for (const page of pages) {
-  if (page.path.endsWith('.html')) continue;
-  const relativeFile = page.path === '/' ? 'index.html' : path.join(page.path.replace(/^\/|\/$/g, ''), 'index.html');
+  if (page.path.endsWith('.html') && !legalPolicies[page.path]) continue;
+  const relativeFile = page.path === '/' ? 'index.html' : page.path.endsWith('.html') ? page.path.slice(1) : path.join(page.path.replace(/^\/|\/$/g, ''), 'index.html');
   const destination = path.join(dist, relativeFile);
   await mkdir(path.dirname(destination), { recursive: true });
   await writeFile(destination, createPageHtml(page), 'utf8');
 }
 
-for(const filename of ['privacy.html','terms.html','cookie-policy.html','404.html']){const dest=path.join(dist,filename);const source=await readFile(dest,'utf8');await writeFile(dest,source.replace(/<footer\b[\s\S]*?<\/footer>/,()=>footerHtml()),'utf8');}
+for(const filename of ['404.html']){const dest=path.join(dist,filename);const source=await readFile(dest,'utf8');await writeFile(dest,source.replace('</head>','<link rel="stylesheet" href="/brand/static-header-v4.css"></head>').replace('<body id="top">','<body id="top">'+staticHeader).replace(/<footer\b[\s\S]*?<\/footer>/,()=>footerHtml()),'utf8');}
 
 const legacyBlogRoutes = [
   '/blog.html',

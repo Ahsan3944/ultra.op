@@ -66,6 +66,35 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
+      - name: Verify live legal pages and published layout after deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          for route in / /site-map/ /privacy.html /terms.html /cookie-policy.html; do
+            ok=0
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --silent --show-error --location --max-time 15 "https://ultraop.in${route}?layout=${GITHUB_SHA}" -o /tmp/ultraop-live.html && grep -q 'data-header-version="4"' /tmp/ultraop-live.html && grep -q 'data-footer-version="3"' /tmp/ultraop-live.html; then
+                case "$route" in
+                  /privacy.html|/terms.html|/cookie-policy.html)
+                    if ! grep -q 'data-legal-layout="4"' /tmp/ultraop-live.html || ! grep -q 'type="module"' /tmp/ultraop-live.html; then sleep 5; continue; fi ;;
+                esac
+                ok=1
+                echo "Verified published layout: $route"
+                break
+              fi
+              sleep 5
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "::error::Published layout could not be verified for $route"
+              exit 1
+            fi
+          done
+          curl --fail --silent --show-error --max-time 20 https://ultraop.in/brand/footer-v3.css -o /tmp/ultraop-footer.css
+          curl --fail --silent --show-error --max-time 20 https://ultraop.in/brand/static-header-v4.css -o /tmp/ultraop-header.css
+          grep -q 'uof-social' /tmp/ultraop-footer.css
+          grep -q 'uof-static-header' /tmp/ultraop-header.css
+          echo "Live public layout and styles verified."
+
       - name: Notify IndexNow about published sitemap URLs
         env:
           INDEXNOW_KEY: "04a242e293fc40108455e9f4353a6e8e"
