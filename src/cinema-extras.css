@@ -133,3 +133,12 @@
   .cx-upi-box .cx-pay-cta::after {animation:none!important;opacity:0!important}
   .cx-island .cx-logo>img,.cx-island .cx-logo>b {animation:none!important;filter:none!important;transition:none!important}
 }
+
+/* Real brand silhouettes; aligned with existing white footer icons. */
+.cx-brand-icon{display:block;width:19px;height:19px;object-fit:contain;flex-shrink:0}
+.cx-footer-grid .cx-social{gap:13px;flex-wrap:wrap;align-items:center}
+.cx-footer-grid .cx-social>a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;color:#f2f4f8;transition:background .2s ease,transform .2s ease}
+.cx-footer-grid .cx-social>a svg,.cx-footer-grid .cx-social>a img{width:19px;height:19px}
+.cx-social-card .cx-brand-icon{width:22px;height:22px}
+@media(hover:hover) and (pointer:fine){.cx-footer-grid .cx-social>a:hover{background:#ffffff0d;transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){.cx-footer-grid .cx-social>a{transition:none!important;transform:none!important}}
