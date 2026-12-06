@@ -62,3 +62,5 @@
   .cx-hero>.cx-portrait:after{content:none}
   .cx-hero>.cx-crossover{flex-shrink:0;width:100%;aspect-ratio:4/3}
 }
+
+.cx-payment-apps{display:grid;gap:8px;width:100%;text-align:left}.cx-payment-apps h4{margin:6px 0 2px;font-size:13px;color:#f2f4f8}.cx-pay-app{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--edge);border-radius:9px;background:#101927;font-size:13px}.cx-pay-app:hover{border-color:var(--gold)}.cx-pay-app>span{display:grid;place-items:center;width:40px;height:32px;border-radius:6px;background:#35425a;color:#fff;font-size:12px;font-weight:800}.cx-pay-app.phonepe>span{background:#5f259f}.cx-pay-app.gpay>span{background:#fff;color:#2458bd}.cx-pay-app>svg{margin-left:auto;color:var(--gold);flex-shrink:0}.cx-payment-apps p{margin:4px 0!important;line-height:1.6;color:var(--muted)}
