@@ -243,3 +243,12 @@ const publishedHubPages = ['guides/index.html', 'games/index.html', 'esports/ind
 publishedHubPages.forEach((file) => assert.ok(existsSync(path.join(dist, file)), 'Missing primary knowledge page: ' + file));
 
 console.log('Audit passed: creator data, no fabricated statistics, policy disclosures, generated routes, unique SEO metadata, structured data and sitemap.');
+
+const cinemaSource = readFileSync('src/CinemaSite.tsx','utf8');
+const cinemaCss = readFileSync('src/cinema-site.css','utf8');
+assert.ok(cinemaSource.includes('function AboutDetails') && cinemaSource.includes('function SiteMap'), 'Active site needs detailed creator profile and grouped directory');
+assert.ok(mainSource.includes("'/site-map'"), 'Site map must use active layout');
+assert.ok(cinemaCss.includes('.cx>main.cx-shell{flex:1') && cinemaSource.includes('cx-footer-grid'), 'Footer must follow content and reach viewport bottom');
+assert.ok(cinemaSource.includes('brandLogos') && cinemaSource.includes('AssetImage'), 'Partner logo images require graceful failure');
+assert.ok(!cinemaSource.includes("['VALORANT',thumb("), 'Hero must not reuse old video thumbnails');
+for(const policy of [privacy,terms,cookiePolicy]) assert.ok(policy.includes('policy-footer') && policy.includes('#e4b875'), 'Legal design must match active site');
