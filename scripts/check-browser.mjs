@@ -63,6 +63,30 @@ try{
    if(snapshots.has(route))await footer.screenshot({path:'browser-checks/'+(route==='/'?'home':route.replace(/[^a-z0-9]+/gi,'-'))+'-'+viewport.width+'.png',animations:'disabled'});
    result.views++;
   }
+  // Verify contextual brand colors separately from the white shared footer.
+  for(const route of ['/','/live/','/community/']){
+   await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+   await page.locator('.cx-social-directory').waitFor({state:'visible'});
+   for(const brand of ['kick','discord','rooter']){
+    const mark=page.locator('.cx-social-directory img[src$="/'+brand+'-gold.svg"]');
+    await mark.waitFor({state:'visible'});
+    await mark.evaluate(img=>img.decode());
+    const color=await mark.evaluate(async img=>(await (await fetch(img.src)).text()).includes('stroke="#e4b875"'));
+    assert.ok(color,'Expected gold '+brand+' '+route);
+   }
+   if(route!='/community/'){
+    const kick=page.locator('.cx-stream.kick .cx-platform');
+    await kick.waitFor({state:'visible'});
+    assert.ok((await kick.locator('img').getAttribute('src')).endsWith('/kick-green.svg'));
+    assert.equal(await kick.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(37, 73, 43)');
+    const rooter=page.locator('.cx-stream.rooter img');
+    await rooter.waitFor({state:'visible'});
+    assert.ok((await rooter.getAttribute('src')).endsWith('/rooter-blue.svg'));
+    await rooter.evaluate(img=>img.decode());
+    await page.locator('.cx-streams').screenshot({path:'browser-checks/live-'+(route==='/'?'home':'page')+'-'+viewport.width+'.png',animations:'disabled'});
+   }
+   await page.locator('.cx-social-directory').screenshot({path:'browser-checks/social-'+(route==='/'?'home':route.slice(1,-1))+'-'+viewport.width+'.png',animations:'disabled'});
+  }
   // Reproduce the actual visitor journey from Site map, not merely direct URL loads.
   for(const route of legalPages){
    await page.goto(origin+'/site-map/',{waitUntil:'domcontentloaded'});
@@ -97,7 +121,7 @@ try{
    assert.ok((await page.getByRole('link',{name:'Pay with PhonePe'}).getAttribute('href')).includes('package=com.phonepe.app'));
    assert.ok((await page.getByRole('link',{name:'Pay with Google Pay'}).getAttribute('href')).includes('package=com.google.android.apps.nbu.paisa.user'));
   }
-  result.checks.push({viewport:viewport.width,faq:true,qr:true,discord:true,sharedHeader:true,legalNavigation:true});
+  result.checks.push({viewport:viewport.width,faq:true,qr:true,discord:true,sharedHeader:true,legalNavigation:true,contextualBrandColors:true});
   await context.close();
  }
  console.log(JSON.stringify(result,null,2));
