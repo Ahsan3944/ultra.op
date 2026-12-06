@@ -1,0 +1,28 @@
+
+/* Standalone, shared footer: independent of React, policy or article CSS. */
+footer.uof[data-footer-version="3"]{box-sizing:border-box;display:block;min-width:0;width:100%;margin:0;border:1px solid #c1d5ed29;border-radius:15px;overflow:hidden;background:linear-gradient(105deg,#372e25,#191f2c 30%,#101720);color:#f2f4f8;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;text-align:left}
+.uof[data-footer-version="3"] *{box-sizing:border-box}
+.uof[data-footer-version="3"] .uof-top,.uof[data-footer-version="3"] .uof-grid,.uof[data-footer-version="3"] .uof-bottom{width:min(1420px,calc(100% - 40px));margin:0 auto}
+.uof[data-footer-version="3"] .uof-top{display:flex;align-items:center;gap:16px;padding:22px 0;border-bottom:1px solid #c1d5ed29}
+.uof[data-footer-version="3"] .uof-logo{display:block;width:52px;height:52px;object-fit:contain;flex:0 0 52px}
+.uof[data-footer-version="3"] h2{font:850 italic 21px/1.25 system-ui,sans-serif;margin:0 0 3px;color:#f2f4f8;letter-spacing:-.03em}
+.uof[data-footer-version="3"] h3{font:750 14px/1.3 system-ui,sans-serif;margin:0 0 4px;color:#f1d09f}
+.uof[data-footer-version="3"] em{font-style:inherit;color:#e4b875}
+.uof[data-footer-version="3"] p{font:13px/1.6 system-ui,sans-serif;color:#aeb9c9;margin:0;max-width:none}
+.uof[data-footer-version="3"] .uof-grid{display:grid;grid-template-columns:1.5fr .85fr .85fr 1.2fr;gap:clamp(20px,3vw,55px);padding:28px 0}
+.uof[data-footer-version="3"] .uof-grid>div{display:flex;flex-direction:column;align-items:flex-start;gap:11px;min-width:0}
+.uof[data-footer-version="3"] a{display:inline-block;padding:0;border:0;background:none;color:#aeb9c9;font:13px/1.4 system-ui,sans-serif;text-decoration:none;overflow-wrap:anywhere;transition:color .2s ease}
+.uof[data-footer-version="3"] a:hover{color:#e4b875;text-decoration:none}
+.uof[data-footer-version="3"] a:focus-visible{outline:2px solid #e4b875;outline-offset:3px}
+.uof[data-footer-version="3"] .uof-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-left:auto;padding:11px 14px;border:1px solid #f7d7a6;border-radius:9px;color:#15181e;background:linear-gradient(145deg,#f5d9ae,#d9a65e);font-weight:750;white-space:nowrap}
+.uof[data-footer-version="3"] .uof-social{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:0;padding:4px 0;border:0}
+.uof[data-footer-version="3"] .uof-social>a{display:flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;padding:5px;border-radius:7px;color:#f2f4f8;transition:background .2s ease,transform .2s ease}
+.uof[data-footer-version="3"] .uof-social>a>img{display:block;width:24px;height:24px;min-width:24px;max-width:24px;min-height:24px;max-height:24px;object-fit:contain;flex:none}
+.uof[data-footer-version="3"] .uof-bottom{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:14px 0;border-top:1px solid #c1d5ed29;color:#aeb9c9;font-size:11px}
+.uof[data-footer-version="3"] .uof-bottom>div{display:flex;gap:12px 17px;flex-wrap:wrap}
+.uof[data-footer-version="3"] .uof-bottom a{font-size:11px}
+@media(hover:hover) and (pointer:fine){.uof[data-footer-version="3"] .uof-social>a:hover{background:#ffffff0d;transform:translateY(-1px)}}
+@media(max-width:850px){.uof[data-footer-version="3"] .uof-grid{grid-template-columns:1fr 1fr}.uof[data-footer-version="3"] .uof-top{flex-wrap:wrap}}
+@media(max-width:520px){.uof[data-footer-version="3"] .uof-top,.uof[data-footer-version="3"] .uof-grid,.uof[data-footer-version="3"] .uof-bottom{width:calc(100% - 28px)}.uof[data-footer-version="3"] .uof-top{padding:20px 0}.uof[data-footer-version="3"] .uof-cta{width:100%;margin:0}.uof[data-footer-version="3"] .uof-grid{gap:24px 14px;padding:23px 0}.uof[data-footer-version="3"] .uof-grid>div:first-child,.uof[data-footer-version="3"] .uof-grid>div:last-child{grid-column:1/-1}}
+@media(max-width:360px){.uof[data-footer-version="3"] .uof-grid{grid-template-columns:1fr}.uof[data-footer-version="3"] .uof-grid>div{grid-column:auto!important}}
+@media(prefers-reduced-motion:reduce){.uof[data-footer-version="3"] a{transition:none!important;transform:none!important}}

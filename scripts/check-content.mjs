@@ -248,10 +248,10 @@ const cinemaSource = readFileSync('src/CinemaSite.tsx','utf8');
 const cinemaCss = readFileSync('src/cinema-site.css','utf8');
 assert.ok(cinemaSource.includes('function AboutDetails') && cinemaSource.includes('function SiteMap'), 'Active site needs detailed creator profile and grouped directory');
 assert.ok(mainSource.includes("'/site-map'"), 'Site map must use active layout');
-assert.ok(cinemaCss.includes('.cx>main.cx-shell{flex:1') && cinemaSource.includes('cx-footer-grid'), 'Footer must follow content and reach viewport bottom');
+assert.ok(cinemaCss.includes('.cx>main.cx-shell{flex:1') && cinemaSource.includes('footerInner()'), 'Footer must follow content and reach viewport bottom');
 assert.ok(cinemaSource.includes('brandLogos') && cinemaSource.includes('AssetImage'), 'Partner logo images require graceful failure');
 assert.ok(!cinemaSource.includes("['VALORANT',thumb("), 'Hero must not reuse old video thumbnails');
-for(const policy of [privacy,terms,cookiePolicy]) assert.ok(policy.includes('policy-footer') && policy.includes('#e4b875'), 'Legal design must match active site');
+for(const policy of [privacy,terms,cookiePolicy]) assert.ok(policy.includes('data-footer-version="3"') && policy.includes('#e4b875'), 'Legal design must match active site');
 
 const extrasSource=readFileSync('src/CinemaExtras.tsx','utf8');
 for(const route of ['videos','pay','work-with-me']) assert.ok(existsSync(path.join(dist,route,'index.html')), 'Missing route '+route);
@@ -271,6 +271,19 @@ const {buildUpiUri,paymentAppLinks}=await import('../src/data/upi-payment.mjs');
 
 assert.ok(extrasSource.includes('cx-btn gold cx-pay-cta') && cinemaSource.includes('cx-btn gold cx-navcta'),'Shine must target the intended support and header CTAs');assert.ok(heroCss.includes('.cx-island .cx-logo>img') && heroCss.includes('.cx-upi-box .cx-pay-cta::after') && heroCss.includes('pointer-events:none') && heroCss.includes('cx-quiet-sheen 14s') && heroCss.includes('prefers-reduced-motion:reduce'),'Subtle targeted shine with reduced-motion support');assert.ok(!heroCss.includes('.cx-btn::after'),'Do not animate every button');
 
-for(const brand of ['kick','discord']){const asset='/brand/social/'+brand+'.svg';const mark=readFileSync('public'+asset,'utf8');assert.ok(mark.includes('viewBox="0 0 24 24"')&&mark.includes('fill="none"')&&mark.includes('stroke="#f2f4f8"')&&mark.includes('<path'), 'Use a real bundled monochrome '+brand+' mark');assert.ok(cinemaSource.includes(asset)&&extrasSource.includes(asset),'Share brand icons on main and community pages');for(const policy of [privacy,terms,cookiePolicy])assert.ok(policy.includes(asset)&&policy.includes('policy-social'),'Use matching social marks on legal pages');}assert.ok(!cinemaSource.includes('<b aria-label="Kick">K</b>')&&!cinemaSource.includes('<MessageCircle aria-label="Discord"/>'),'Remove ambiguous footer placeholders');
 
-for(const brand of ['youtube','kick','twitch','instagram','discord']){const asset='/brand/social/'+brand+'.svg';const icon=readFileSync('public'+asset,'utf8');assert.ok(icon.includes('viewBox="0 0 24 24"')&&icon.includes('fill="none"')&&icon.includes('stroke-width="1.75"'),'Uniform outline icon '+brand);assert.ok(cinemaSource.includes(asset),'Shared footer must use '+brand);for(const page of ['index.html','about/index.html','videos/index.html','live/index.html','community/index.html','work/index.html','work-with-me/index.html','pay/index.html','faq/index.html','journal/index.html','guides/index.html','site-map/index.html','privacy.html','terms.html','cookie-policy.html','404.html']){const html=readFileSync(path.join(dist,page),'utf8');assert.ok(html.includes(asset)&&html.includes('width="24" height="24"'),'Missing uniform static footer icon: '+page+' '+brand)}}const goldDiscord=readFileSync('public/brand/social/discord-gold.svg','utf8');assert.ok(goldDiscord.includes('stroke="#e4b875"')&&extrasSource.includes('/brand/social/discord-gold.svg'),'Contact card must use the gold Discord outline');
+const {footerHtml}=await import('../src/data/footer.mjs');
+const commonFooter=footerHtml();
+const sharedCss=readFileSync('public/brand/footer-v3.css','utf8');
+assert.ok(sharedCss.includes('width:24px;height:24px') && sharedCss.includes('prefers-reduced-motion:reduce'));
+for(const brand of ['youtube','kick','twitch','instagram','discord']){
+ const asset='/brand/social/outline-v3/'+brand+'.svg';
+ const icon=readFileSync('public'+asset,'utf8');
+ assert.ok(icon.includes('viewBox="0 0 24 24"') && icon.includes('fill="none"') && icon.includes('stroke="#f2f4f8"'),'Outline '+brand);
+ assert.ok(commonFooter.includes(asset),'Shared footer icon missing '+brand);
+}
+const goldDiscord=readFileSync('public/brand/social/outline-v3/discord-gold.svg','utf8');
+assert.ok(goldDiscord.includes('stroke="#e4b875"')&&extrasSource.includes('/brand/social/outline-v3/discord-gold.svg'));
+const allFooterRoutes=[...new Set([...sitemapEntries.map(url=>new URL(url).pathname),'/pay/','/support/','/assets/','/fan-art/','/404.html'])];
+for(const route of allFooterRoutes){const file=route==='/'?'index.html':route.endsWith('.html')?route.slice(1):route.replace(/^\//,'').replace(/\/$/,'')+'/index.html';const html=readFileSync(path.join(dist,file),'utf8');assert.ok(html.includes(commonFooter),'Shared footer mismatch '+route);assert.ok(html.includes('/brand/footer-v3.css'),'Shared stylesheet missing '+route);}
+console.log('Unified footer and versioned outline asset check passed: '+allFooterRoutes.length+' routes.');

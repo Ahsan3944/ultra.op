@@ -37,3 +37,17 @@ jobs:
 
       - name: Dependency vulnerability audit
         run: npm audit --audit-level=high
+
+      - name: Install isolated browser test runtime
+        run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium
+
+      - name: Browser regression checks for all public routes
+        run: node scripts/check-browser.mjs
+
+      - name: Save desktop and mobile footer screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-browser-checks
+          path: browser-checks/
+          if-no-files-found: ignore

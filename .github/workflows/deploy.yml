@@ -41,6 +41,12 @@ jobs:
       - name: Dependency vulnerability audit
         run: npm audit --audit-level=high
 
+      - name: Install isolated browser test runtime
+        run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium
+
+      - name: Browser regression checks for all public routes
+        run: node scripts/check-browser.mjs
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:

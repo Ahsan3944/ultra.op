@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { footerHtml } from '../src/data/footer.mjs';
 
 const dist = path.resolve('dist');
 const template = await readFile(path.join(dist, 'index.html'), 'utf8');
@@ -406,10 +407,9 @@ function createPageHtml(page) {
     '.uos-prerender-knowledge{padding-top:clamp(25px,4vw,50px)}.uos-prerender-knowledge article{max-width:1120px}.uos-prerender-knowledge h1{font-size:clamp(42px,6.2vw,76px)}.uos-prerender-summary{max-width:900px;font-size:clamp(17px,2vw,21px);color:#d5d4cd!important}.uos-knowledge-cover{display:block;width:100%;max-height:500px;object-fit:cover;margin:28px 0 0;border:1px solid rgba(255,255,255,.16);border-radius:4px}.uos-prerender-image-note,.uos-prerender-reading{font-size:11px!important;color:#858782!important}.uos-prerender-knowledge h3{margin:24px 0 12px}.uos-knowledge-table-wrap{overflow-x:auto;margin:14px 0 28px}.uos-knowledge-table-wrap table{width:100%;border-collapse:collapse;text-align:left}.uos-knowledge-table-wrap th,.uos-knowledge-table-wrap td{padding:12px;border-bottom:1px solid rgba(255,255,255,.16);vertical-align:top;min-width:120px}.uos-knowledge-table-wrap th{color:#e4b875;font-size:12px}.uos-knowledge-table-wrap td{color:#bebfb8;font-size:12px}' +
     '</style>';
   html = html.replace('</head>', fallbackCss + '\n  <script type="application/ld+json">' + JSON.stringify(schema) + '</script>\n</head>');
-  const footerSocialLinks = [["YouTube","https://www.youtube.com/@ultraoplive","youtube"],["Kick","https://kick.com/ultraopp","kick"],["Twitch","https://www.twitch.tv/ultraoplive","twitch"],["Instagram","https://www.instagram.com/ultraopp/","instagram"],["Discord","https://discord.gg/6sWsg324md","discord"]];
-  const fallbackFooter = '<footer class="uos-static-footer"><strong>UltraOP · Official social profiles</strong><div class="policy-social" aria-label="Official social profiles">' + footerSocialLinks.map(([name,url,key]) => '<a href="' + escapeAttr(url) + '" aria-label="' + escapeAttr(name) + '" target="_blank" rel="noopener noreferrer"><img src="/brand/social/' + key + '.svg" alt="" width="24" height="24"></a>').join('') + '</div></footer>';
-  html = html.replace('</head>', '<style>.uos-static-footer{padding:20px clamp(18px,6vw,84px);background:#101720;color:#f2f4f8;border-top:1px solid #c1d5ed29;font:14px system-ui,sans-serif}.uos-prerender{min-height:calc(100svh - 115px)}.policy-social{display:flex;align-items:center;justify-content:flex-start;gap:13px;flex-wrap:wrap;margin:12px 0 0}.policy-social a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 36px;padding:5px;border:0;box-sizing:border-box;border-radius:7px;color:#f2f4f8;transition:background .2s ease,transform .2s ease}.policy-social a>img{display:block;width:24px;height:24px;min-width:24px;max-width:24px;object-fit:contain;flex:none}@media(hover:hover) and (pointer:fine){.policy-social a:hover{background:#ffffff0d;transform:translateY(-1px)}}@media(prefers-reduced-motion:reduce){.policy-social a{transition:none;transform:none!important}}</style></head>');
-  html = html.replace('<div id="root"></div>', '<div id="root">' + renderFallback(page) + fallbackFooter + '</div>');
+  html = html.replace('</head>', '<style>.uos-prerender{min-height:calc(100svh - 320px)}</style></head>');
+  html = html.replace('<body>', '<body id="top">');
+  html = html.replace('<div id="root"></div>', '<div id="root">' + renderFallback(page) + footerHtml() + '</div>');
   return html;
 }
 
@@ -420,6 +420,8 @@ for (const page of pages) {
   await mkdir(path.dirname(destination), { recursive: true });
   await writeFile(destination, createPageHtml(page), 'utf8');
 }
+
+for(const filename of ['privacy.html','terms.html','cookie-policy.html','404.html']){const dest=path.join(dist,filename);const source=await readFile(dest,'utf8');await writeFile(dest,source.replace(/<footer\b[\s\S]*?<\/footer>/,()=>footerHtml()),'utf8');}
 
 const legacyBlogRoutes = [
   '/blog.html',
