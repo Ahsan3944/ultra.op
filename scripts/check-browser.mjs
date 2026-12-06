@@ -70,9 +70,9 @@ try{
    await page.locator('.cx-legal[data-legal-layout="4"]').waitFor({state:'visible'});
    assert.equal(new URL(page.url()).pathname,route);
    const header=page.locator('.cx-island[data-header-version="4"]');
-   if(mobile){await header.getByRole('button',{name:'Toggle navigation'}).click();await header.locator('nav.open').waitFor({state:'visible'});await page.keyboard.press('Escape');assert.equal(await header.getByRole('button',{name:'Toggle navigation'}).getAttribute('aria-expanded'),'false');}
+   if(mobile){await header.getByRole('button',{name:'Toggle navigation'}).click();await header.locator('nav.open').waitFor({state:'visible'});await page.keyboard.press('Escape');await header.locator('nav.open').waitFor({state:'hidden'});assert.equal(await header.getByRole('button',{name:'Toggle navigation'}).getAttribute('aria-expanded'),'false');}
    else await header.locator('nav a[href="/about/"]').waitFor({state:'visible'});
-   await page.locator('footer[data-footer-version="3"] a[href="/site-map/"]').click();
+   await page.locator('footer[data-footer-version="3"] .uof-bottom a[href="/site-map/"]').click();
    await page.locator('.cx-map-grid').waitFor({state:'visible'});
   }
   await page.goto(origin+'/faq/',{waitUntil:'domcontentloaded'});
