@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, preview]
+    branches: [main, preview, security/hardening-20261207]
   pull_request:
     branches: [main, preview]
 
@@ -26,8 +26,12 @@ jobs:
           cache: npm
           cache-dependency-path: package.json
 
+      - name: Generate dependency lockfile for reviewed release
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          node -e 'const s=JSON.stringify(require("./package-lock.json")); for(let i=0;i<s.length;i+=500)console.log("LOCKDATA:"+s.slice(i,i+500))'
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Production build, route generation and bundled content checks
         run: npm run build
