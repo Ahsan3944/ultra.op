@@ -18,3 +18,26 @@ for(const name of ['.env','.env.production','database.sql','backup.sql.gz','priv
 for(const name of ['site.webmanifest','index.html','channel-videos.json','github.svg'])assert.ok(!sensitiveName.test(name),'Unexpected false positive: '+name);
 function scan(dir){for(const entry of readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);assert.ok(!sensitiveName.test(entry.name),'Sensitive file in deployed output: '+file);assert.ok(!entry.isSymbolicLink(),'Unexpected symlink in deployed output: '+file);if(entry.isDirectory())scan(file);}}scan('dist');
 console.log('Security checks passed: '+routes.length+' route policies, Cloudflare headers and sensitive-file exclusions.');
+
+// Scan published text for high-confidence credential signatures; never print matching values.
+const signatures=[
+ ['private key',/-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/],
+ ['GitHub token',/\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{60,255})\b/],
+ ['AWS access key',/\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/],
+ ['Google API key',/\bAIza[A-Za-z0-9_-]{35}\b/],
+ ['OpenAI project key',/\bsk-(?:proj|svcacct)-[A-Za-z0-9_-]{30,}\b/],
+ ['Stripe secret key',/\bsk_live_[A-Za-z0-9]{20,}\b/],
+ ['Slack token',/\bxox[baprs]-[A-Za-z0-9-]{20,}\b/]
+];
+let scanned=0;
+function scanText(dir){
+ for(const entry of readdirSync(dir,{withFileTypes:true})){
+  const file=path.join(dir,entry.name);
+  if(entry.isDirectory()){scanText(file);continue;}
+  if(!/\.(?:html?|m?js|css|json|txt|xml|svg|webmanifest)$/i.test(entry.name))continue;
+  const text=readFileSync(file,'utf8');scanned++;
+  for(const [label,pattern] of signatures)assert.ok(!pattern.test(text),'Potential '+label+' in deployed file: '+file);
+ }
+}
+scanText('dist');
+console.log('Credential signature scan passed: '+scanned+' deployed text files.');
