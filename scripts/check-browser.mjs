@@ -51,8 +51,12 @@ try{
      await Promise.all(icons.map(img=>img.decode()));
      return {signature:f.innerHTML,icons:icons.map(img=>({src:img.getAttribute('src'),w:img.getBoundingClientRect().width,h:img.getBoundingClientRect().height,loaded:img.naturalWidth>0})),style:getComputedStyle(f).backgroundImage,overflow:document.documentElement.scrollWidth-window.innerWidth,footerOverflow:f.scrollWidth-f.clientWidth};
    });
-   assert.equal(actual.icons.length,5,'Five footer marks '+route);
+   assert.equal(actual.icons.length,6,'Six footer marks '+route);
    for(const icon of actual.icons){assert.equal(icon.w,24,route+' icon width');assert.equal(icon.h,24,route+' icon height');assert.ok(icon.loaded&&icon.src.includes('/outline-v3/'),route+' correct icon asset');}
+   const github=footer.locator('.uof-social a[aria-label="GitHub"]');
+   assert.equal(await github.getAttribute('href'),'https://github.com/Ahsan3944');
+   assert.equal(await github.evaluate(a=>a.previousElementSibling?.getAttribute('aria-label')),'Discord');
+   assert.ok((await github.getAttribute('rel')).includes('noopener'));
    assert.ok(actual.style.includes('linear-gradient'),'Shared footer stylesheet loaded '+route);
    assert.ok(actual.footerOverflow<=2,'Footer horizontal overflow '+route);
    if(footerSignature===null)footerSignature=actual.signature;

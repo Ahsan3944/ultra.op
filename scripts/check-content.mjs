@@ -276,7 +276,7 @@ const {footerHtml}=await import('../src/data/footer.mjs');
 const commonFooter=footerHtml();
 const sharedCss=readFileSync('public/brand/footer-v3.css','utf8');
 assert.ok(sharedCss.includes('width:24px;height:24px') && sharedCss.includes('prefers-reduced-motion:reduce'));
-for(const brand of ['youtube','kick','twitch','instagram','discord']){
+for(const brand of ['youtube','kick','twitch','instagram','discord','github']){
  const asset='/brand/social/outline-v3/'+brand+'.svg';
  const icon=readFileSync('public'+asset,'utf8');
  assert.ok(icon.includes('viewBox="0 0 24 24"') && icon.includes('fill="none"') && icon.includes('stroke="#f2f4f8"'),'Outline '+brand);
@@ -292,3 +292,5 @@ const legalData=JSON.parse(readFileSync('src/data/policies.json','utf8'));const 
 for(const route of ['/pay/','/support/','/assets/','/fan-art/']){const html=readFileSync(path.join(dist,route.slice(1),'index.html'),'utf8');assert.ok(/<meta name="robots" content="noindex, follow"/.test(html)&&!sitemap.includes('https://ultraop.in'+route),'Existing noindex status changed: '+route);}
 
 for(const [key,color] of [['kick-gold','#e4b875'],['kick-green','#86f779'],['rooter-gold','#e4b875'],['rooter-blue','#8ad3ee']]){const asset='/brand/social/outline-v3/'+key+'.svg';const icon=readFileSync('public'+asset,'utf8');assert.ok(icon.includes('stroke="'+color+'"')&&icon.includes('fill="none"'),'Contextual outline '+key);assert.ok(!commonFooter.includes(asset),'Colored content marks must not replace footer icons');}assert.ok(extrasSource.includes('/brand/social/outline-v3/kick-gold.svg')&&extrasSource.includes('/brand/social/outline-v3/discord-gold.svg')&&extrasSource.includes('/brand/social/outline-v3/rooter-gold.svg'));assert.ok(cinemaSource.includes('/brand/social/outline-v3/kick-green.svg')&&cinemaSource.includes('/brand/social/outline-v3/rooter-blue.svg'));
+
+assert.ok(commonFooter.includes('href="https://github.com/Ahsan3944" aria-label="GitHub"')&&commonFooter.indexOf('/outline-v3/github.svg')>commonFooter.indexOf('/outline-v3/discord.svg'),'GitHub profile and footer ordering');
