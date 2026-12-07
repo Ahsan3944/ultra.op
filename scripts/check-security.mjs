@@ -12,5 +12,9 @@ for(const h of ['X-Frame-Options: DENY','X-Content-Type-Options: nosniff','Refer
 const sitemap=readFileSync('dist/sitemap.xml','utf8');
 const routes=[...new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname).concat(['/pay/','/support/','/assets/','/fan-art/']))];
 for(const route of routes){const file=route==='/'?'index.html':route.endsWith('.html')?route.slice(1):route.slice(1)+'index.html';const html=readFileSync(path.join('dist',file),'utf8');assert.ok(html.includes(policy),'Missing security policy: '+route);}
-function scan(dir){for(const entry of readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);assert.ok(!/^(?:\.env(?:\.|$)|\.git$|.*\.(?:pem|p12|pfx|sqlite|db)$)/i.test(entry.name),'Sensitive file in deployed output: '+file);if(entry.isDirectory())scan(file);}}scan('dist');
+// Fail closed on configuration, database exports, private keys and backup artifacts.
+const sensitiveName=/^(?:\.env(?:\.|$)|\.git$|\.git-credentials$|\.npmrc$|(?:credentials|secrets)(?:\.|$)|.*\.(?:sql|sqlite3?|db|dump|bak|pem|key|p12|pfx|map)(?:\.(?:gz|zip|bz2|xz))?$)/i;
+for(const name of ['.env','.env.production','database.sql','backup.sql.gz','private.key','credentials.json','data.sqlite3','bundle.js.map'])assert.ok(sensitiveName.test(name),'Sensitive filename regression: '+name);
+for(const name of ['site.webmanifest','index.html','channel-videos.json','github.svg'])assert.ok(!sensitiveName.test(name),'Unexpected false positive: '+name);
+function scan(dir){for(const entry of readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);assert.ok(!sensitiveName.test(entry.name),'Sensitive file in deployed output: '+file);assert.ok(!entry.isSymbolicLink(),'Unexpected symlink in deployed output: '+file);if(entry.isDirectory())scan(file);}}scan('dist');
 console.log('Security checks passed: '+routes.length+' route policies, Cloudflare headers and sensitive-file exclusions.');
