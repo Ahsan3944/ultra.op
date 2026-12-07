@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
+import path from 'node:path';
+const index=readFileSync('index.html','utf8');
+const policy=index.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
+assert.ok(policy,'CSP meta missing');
+for(const directive of ["default-src 'self'","base-uri 'none'","object-src 'none'","script-src 'self' https://static.cloudflareinsights.com","script-src-attr 'none'","frame-src 'none'","form-action 'self'"])assert.ok(policy.split(';').map(x=>x.trim()).includes(directive),'Missing CSP directive '+directive);
+assert.ok(!/script-src[^;]*'unsafe-(inline|eval)'/.test(policy));
+const headers=readFileSync('dist/_headers','utf8');
+assert.ok(headers.includes('Content-Security-Policy: '+policy+"; frame-ancestors 'none'"),'Cloudflare policy must match GitHub HTML policy');
+for(const h of ['X-Frame-Options: DENY','X-Content-Type-Options: nosniff','Referrer-Policy: no-referrer','Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()','Strict-Transport-Security: max-age=31536000'])assert.ok(headers.includes(h),h);
+const sitemap=readFileSync('dist/sitemap.xml','utf8');
+const routes=[...new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname).concat(['/pay/','/support/','/assets/','/fan-art/']))];
+for(const route of routes){const file=route==='/'?'index.html':route.endsWith('.html')?route.slice(1):route.slice(1)+'index.html';const html=readFileSync(path.join('dist',file),'utf8');assert.ok(html.includes(policy),'Missing security policy: '+route);}
+function scan(dir){for(const entry of readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);assert.ok(!/^(?:\.env(?:\.|$)|\.git$|.*\.(?:pem|p12|pfx|sqlite|db)$)/i.test(entry.name),'Sensitive file in deployed output: '+file);if(entry.isDirectory())scan(file);}}scan('dist');
+console.log('Security checks passed: '+routes.length+' route policies, Cloudflare headers and sensitive-file exclusions.');

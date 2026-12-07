@@ -33,7 +33,7 @@ jobs:
           node-version: 24
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build production site, SEO routes and checks
         run: npm run build

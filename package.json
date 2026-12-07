@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/refresh-videos.mjs && tsc --noEmit && vite build && node scripts/generate-static-routes.mjs && npm run check:content",
+    "build": "node scripts/refresh-videos.mjs && tsc --noEmit && vite build && node scripts/generate-static-routes.mjs && npm run check:content && npm run check:security",
     "preview": "vite preview",
-    "check:content": "node scripts/check-content.mjs"
+    "check:content": "node scripts/check-content.mjs",
+    "check:security": "node scripts/check-security.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^5.0.4",
