@@ -1,0 +1,49 @@
+name: Refresh public YouTube uploads
+on:
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-youtube.yml'
+      - 'scripts/refresh-videos.mjs'
+      - 'src/data/core.ts'
+permissions:
+  contents: read
+concurrency:
+  group: youtube-public-feed-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Refresh public channel snapshots
+        run: node scripts/refresh-videos.mjs
+      - name: Commit only changed public video data
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f public/latest-videos.json ]; then
+            echo "::warning::Main channel feed unavailable; retaining published deployment"
+            exit 0
+          fi
+          git add public/channel-videos.json public/latest-videos.json
+          if git diff --cached --quiet; then
+            echo "Public uploads unchanged; no deployment needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh public YouTube video snapshots"
+          git push origin HEAD:main
+          echo "Updated public snapshots pushed; Cloudflare Git integration will receive the push."
